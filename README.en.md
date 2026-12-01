@@ -313,6 +313,26 @@ The TV then says it can't find the server, and nothing can be installed on it.
 - If it already happened: either give the PC its old address back in the router, or enter the new server on the TV
   (`new-IP:8096`) and the new Host PC IP in developer mode.
 
+#### The reservation is set, but the PC still gets a different address?
+
+Then **another device is also handing out addresses** on the network, typically a **Wi-Fi extender** or a second
+router. Some extenders have their DHCP server set to **Auto** and switch it on by themselves now and then. The
+reservation in the main router then has no effect, because the PC gets its address from the extender.
+
+1. Find out who assigned the address:
+   ```powershell
+   ipconfig /all
+   ```
+   The **DHCP Server** line must show the main router's address (the same as *Default Gateway*). If it shows a
+   different address, that's the extender.
+2. Open that address in a browser (`http://extender-address`), sign in, and under **DHCP Server** choose **Off**
+   (not *Auto*). Save.
+3. Renew the PC's address:
+   ```powershell
+   ipconfig /release; ipconfig /renew
+   ```
+   The PC now gets its address from the main router, reservation included. Turn the TV off and on if needed.
+
 ### Some movies look "too smooth" (soap opera effect)
 
 Movies are almost always **24 frames per second** (23.976). When one looks as smooth as TV news, it is usually **not
@@ -359,6 +379,7 @@ poster) → **Delete**.
 | `tv_info.py` or `sdb connect` gets no answer on the old IP | The router gave the TV a different address (DHCP). Find it by MAC: `Get-NetNeighbor \| Where-Object LinkLayerAddress -like 'AA-BB-CC*'`. A DHCP reservation in the router fixes it for good. |
 | CH ▲ during a movie skips to the next movie | Normal Jellyfin behaviour (channel = next item). Step 6 changes it, but the leveling itself does not work on Samsung TVs. |
 | After a router restart the TV can't find the server | The PC got a different IP. Set a DHCP reservation for the PC (by MAC) in the router. |
+| The PC gets a different address despite the reservation | Another device (a Wi-Fi extender) is handing out addresses too. `ipconfig /all` → *DHCP Server*; turn DHCP off in the extender (Off, not Auto). |
 | API calls return 401 | Since version 12, `?api_key=` in the URL no longer works. Use the header `Authorization: MediaBrowser Client="x", Device="x", DeviceId="x", Version="1", Token="…"`. |
 
 ---

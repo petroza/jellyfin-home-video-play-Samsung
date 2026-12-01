@@ -301,6 +301,26 @@ server nenajde, a nainstalovat do ní nejde nic.
 - Když už se to stalo: buď v routeru PC vraťte původní adresu, nebo na TV zadejte nový server (`nová-IP:8096`)
   a v režimu vývojáře novou Host PC IP.
 
+#### Rezervace je nastavená, a PC má stejně jinou adresu?
+
+Pak adresy v síti nejspíš **rozdává ještě jiné zařízení**, typicky **Wi-Fi zesilovač (extender)** nebo druhý router.
+Některé zesilovače mají rozdávání adres (DHCP server) v režimu **Auto** a samy ho občas zapnou. Rezervace v hlavním
+routeru pak nefunguje, protože PC dostane adresu od zesilovače.
+
+1. Zjistěte, kdo adresu přidělil:
+   ```powershell
+   ipconfig /all
+   ```
+   Řádek **DHCP Server** musí ukazovat adresu hlavního routeru (stejnou jako *Default Gateway*). Pokud je tam jiná
+   adresa, je to ten zesilovač.
+2. Otevřete tu adresu v prohlížeči (`http://adresa-zesilovače`), přihlaste se a v části **DHCP Server** nastavte
+   **Off** (ne *Auto*). Uložte.
+3. Obnovte adresu PC:
+   ```powershell
+   ipconfig /release; ipconfig /renew
+   ```
+   PC teď dostane adresu od hlavního routeru včetně rezervace. Televizi případně vypněte a zapněte.
+
 ### Některé filmy vypadají „moc plynule“ (efekt telenovely)
 
 Filmy mají skoro vždy **24 snímků za sekundu** (23,976). Když některý působí plynule jako televizní zprávy, obvykle
@@ -347,6 +367,7 @@ plakátu) → **Smazat**.
 | `tv_info.py` nebo `sdb connect` na staré IP neodpovídá | TV dostala od routeru jinou adresu (DHCP). Najděte ji podle MAC: `Get-NetNeighbor \| Where-Object LinkLayerAddress -like 'AA-BB-CC*'`. Trvale pomůže rezervace IP v routeru. |
 | CH ▲ během filmu přeskočí na další film | Normální chování Jellyfinu (kanál = další položka). Krok 6 to mění, ale vyrovnání na Samsung TV nefunguje. |
 | Po restartu routeru TV nenajde server | PC dostalo jinou IP. V routeru nastavte pro PC rezervaci adresy (DHCP rezervace podle MAC). |
+| PC má jinou adresu, i když je rezervace nastavená | Adresy rozdává i jiné zařízení (Wi-Fi zesilovač). `ipconfig /all` → *DHCP Server*; v zesilovači vypněte DHCP (Off, ne Auto). |
 | Volání API vrací 401 | Od verze 12 nefunguje `?api_key=` v URL. Použijte hlavičku `Authorization: MediaBrowser Client="x", Device="x", DeviceId="x", Version="1", Token="…"`. |
 
 ---
